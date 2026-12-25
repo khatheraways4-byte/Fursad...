@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="so">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FURSAD — Global Marketplace</title>
+<style>
+:root{--g:#087b48;--p:#eaf6ef;--ink:#17251d;--muted:#617067}
+*{box-sizing:border-box}body{margin:0;background:#f5f8f6;color:var(--ink);font:16px system-ui,Arial,sans-serif}
+header{background:linear-gradient(120deg,#05683d,#11965c);color:white;padding:22px 18px}
+.wrap{max-width:900px;margin:auto;padding:18px}
+.brand{font-size:28px;font-weight:800;letter-spacing:1px}.tag{opacity:.9}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+select,button,input{font:inherit;border-radius:12px;border:1px solid #d5e1d9;padding:11px;background:white;color:var(--ink)}
+select{max-width:100%}button{background:var(--g);color:white;border:0;font-weight:700;cursor:pointer}
+.panel{background:white;border:1px solid #e0e9e3;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 5px 20px #0b57300b}
+h1{font-size:25px;margin:0 0 8px}h2{font-size:19px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.cat{background:var(--p);border-radius:14px;padding:15px;font-weight:650}
+.note{color:var(--muted);font-size:14px;line-height:1.5}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1;min-width:180px}
+[dir=rtl] body{text-align:right}
+footer{padding:20px;color:var(--muted);text-align:center;font-size:13px}
+</style></head>
+<body>
+<header><div class="wrap top"><div><div class="brand">FURSAD</div><div class="tag" data-i18n="tagline">Suuqa fursadaha adduunka</div></div>
+<label><span data-i18n="language">Luqadda</span> <select id="lang"></select></label></div></header>
+<main class="wrap">
+<section class="panel"><h1 data-i18n="welcome">Ku soo dhawoow FURSAD</h1><p data-i18n="intro">Raadi adeegyo, shaqooyin, guryo iyo fursado ganacsi meel kasta oo dunida ah.</p>
+<div class="row"><input id="search" placeholder="Raadi fursad..." data-placeholder="search"><button data-i18n="searchBtn" onclick="doSearch()">Raadi</button></div></section>
+<section class="panel"><h2 data-i18n="categories">Qaybaha FURSAD</h2><div class="grid" id="cats"></div></section>
+<section class="panel"><h2 data-i18n="addListing">Ku dar xayeysiis</h2><p class="note" data-i18n="listingNote">Noocan waa tusaale shaqaynaya oo luqadaha lagu tijaabinayo; xayeysiisyada lama wadaago internet-ka.</p>
+<div class="row"><input data-placeholder="title" placeholder="Cinwaanka xayeysiiska"><button onclick="alert(current==='so'?'Tijaabo keliya':'Demo only')" data-i18n="post">Gudbi</button></div></section>
+<section class="panel"><h2 data-i18n="translationStatus">Xaaladda tarjumaadda</h2><p class="note" data-i18n="statusNote">Luqadaha ku jira liiska waa la dooran karaa. Tarjumaad buuxda oo la xaqiijiyey waxay u baahan tahay dib-u-eegis af-yaqaan; luqadaha aan weli la dhammaystirin waxay adeegsanayaan Somali ama English.</p></section>
+</main>
+<section class="panel" id="ownerGate">
+  <h2 data-i18n="ownerAccess">Maamulka mulkiilaha</h2>
+  <p class="note" data-i18n="ownerHint">Qaybtani waa tijaabo gaar ah. Gelitaanka dhabta ah wuxuu u baahan yahay server ammaan ah.</p>
+  <div class="row"><input id="ownerPin" type="password" autocomplete="off" placeholder="Furaha maamulka"><button onclick="ownerLogin()" data-i18n="ownerLogin">Gal</button></div>
+  <p id="ownerError" class="note" role="status"></p>
+</section>
+<section class="panel" id="ownerPanel" hidden>
+  <div class="top"><h2 data-i18n="ownerDashboard">Dashboard-ka mulkiilaha</h2><button onclick="ownerLogout()" data-i18n="logout">Ka bax</button></div>
+  <p class="note" data-i18n="ownerOnly">Adiga ayaa maamula qaybaha iyo dejimaha ganacsiga. Luqadaha waxaa maamula nidaamka tarjumaadda, ma aha dashboard-kan.</p>
+  <h3 data-i18n="manageCategories">Maamul qaybaha</h3>
+  <div class="row"><input id="newCategory" placeholder="Magaca qaybta cusub"><button onclick="addCategory()" data-i18n="addCategory">Ku dar qayb</button></div>
+  <div id="adminCategories" class="grid"></div>
+  <hr style="border:0;border-top:1px solid #e4ebe6;margin:18px 0">
+  <h3 data-i18n="paymentSettings">Dejimaha lacag-bixinta</h3>
+  <div class="row"><label class="note" style="flex:1">Qiimaha app-ka (USD)<input id="appPrice" type="number" min="0" step="0.01" style="width:100%"></label>
+  <label class="note" style="flex:1">Akoonka ZAAD (qarsoodi)<input id="zaadAccount" type="password" autocomplete="off" style="width:100%"></label></div>
+  <button onclick="saveOwnerSettings()" data-i18n="saveSettings">Kaydi dejimaha</button>
+  <p id="ownerStatus" class="note" role="status"></p>
+  <p class="note" data-i18n="paymentWarning">Kaydinta xogtan ma xaqiijinayso lacag-bixin. Isku-xidhka ZAAD API iyo server ayaa loo baahan yahay lacag dhab ah.</p>
+</section>
+
+<footer>FURSAD · Language foundation prototype</footer>
+<script>
+const translations={
+so:{tagline:"Suuqa fursadaha adduunka",language:"Luqadda",welcome:"Ku soo dhawoow FURSAD",intro:"Raadi adeegyo, shaqooyin, guryo iyo fursado ganacsi meel kasta oo dunida ah.",search:"Raadi fursad...",searchBtn:"Raadi",categories:"Qaybaha FURSAD",addListing:"Ku dar xayeysiis",listingNote:"Noocan waa tusaale shaqaynaya oo luqadaha lagu tijaabinayo; xayeysiisyada lama wadaago internet-ka.",post:"Gudbi",translationStatus:"Xaaladda tarjumaadda",statusNote:"Luqadaha ku jira liiska waa la dooran karaa. Tarjumaad buuxda oo la xaqiijiyey waxay u baahan tahay dib-u-eegis af-yaqaan; luqadaha aan weli la dhammaystirin waxay adeegsanayaan Somali ama English.",cats:["Guryo kiro ah","Gaadiid kiro ah","Farsamayaqaanno","Iib iyo iibsi","Shaqooyin","Dhakhtar Guri","Gaadiid iyo rarid","Hoteello","Cunto iyo maqaayado","Beeraha iyo xoolaha","Xirfado iyo adeegyo","Dhul iyo ganacsi","Waxbarasho","Munaasabado","Fursado maalgashi"]},
+en:{tagline:"The world's opportunity marketplace",language:"Language",welcome:"Welcome to FURSAD",intro:"Find services, jobs, homes and business opportunities anywhere in the world.",search:"Search opportunities...",searchBtn:"Search",categories:"FURSAD categories",addListing:"Post a listing",listingNote:"This is a working language-demo prototype; listings are not shared online.",post:"Submit",translationStatus:"Translation status",statusNote:"Languages can be selected. Full verified translations require native-speaker review; unfinished languages fall back to Somali or English.",cats:["Home rental","Car rental","Technicians","Buy & sell","Jobs","Home doctor","Transport & moving","Hotels","Food & restaurants","Agriculture & livestock","Skills & services","Land & commercial property","Education","Events","Investment opportunities"]},
+fr:{tagline:"Le marché mondial des opportunités",language:"Langue",welcome:"Bienvenue sur FURSAD",intro:"Trouvez des services, des emplois, des logements et des opportunités commerciales partout dans le monde.",search:"Rechercher une opportunité...",searchBtn:"Rechercher",categories:"Catégories FURSAD",addListing:"Publier une annonce",listingNote:"Ceci est un prototype de démonstration linguistique ; les annonces ne sont pas publiées en ligne.",post:"Envoyer",translationStatus:"État des traductions",statusNote:"Les langues sont sélectionnables. Les traductions complètes doivent être vérifiées par des locuteurs natifs ; les langues inachevées utilisent le somali ou l’anglais.",cats:["Location de logement","Location de voiture","Techniciens","Acheter et vendre","Emplois","Médecin à domicile","Transport et déménagement","Hôtels","Restaurants","Agriculture et élevage","Compétences et services","Terrains et immobilier commercial","Éducation","Événements","Investissement"]},
+it:{tagline:"Il mercato mondiale delle opportunità",language:"Lingua",welcome:"Benvenuto su FURSAD",intro:"Trova servizi, lavori, case e opportunità commerciali in tutto il mondo.",search:"Cerca opportunità...",searchBtn:"Cerca",categories:"Categorie FURSAD",addListing:"Pubblica un annuncio",listingNote:"Questo è un prototipo dimostrativo delle lingue; gli annunci non vengono condivisi online.",post:"Invia",translationStatus:"Stato delle traduzioni",statusNote:"Le lingue sono selezionabili. Le traduzioni complete richiedono una revisione di madrelingua; le lingue non completate utilizzano il somalo o l’inglese.",cats:["Affitto casa","Noleggio auto","Tecnici","Compra e vendi","Lavoro","Medico a domicilio","Trasporti e traslochi","Hotel","Cibo e ristoranti","Agricoltura e allevamento","Competenze e servizi","Terreni e immobili commerciali","Istruzione","Eventi","Opportunità d’investimento"]},
+ar:{tagline:"سوق الفرص العالمي",language:"اللغة",welcome:"مرحباً بك في فُرصاد",intro:"ابحث عن الخدمات والوظائف والمنازل والفرص التجارية في جميع أنحاء العالم.",search:"ابحث عن فرصة...",searchBtn:"بحث",categories:"أقسام فُرصاد",addListing:"أضف إعلاناً",listingNote:"هذا نموذج تجريبي للغات؛ لا تتم مشاركة الإعلانات عبر الإنترنت.",post:"إرسال",translationStatus:"حالة الترجمة",statusNote:"يمكن اختيار اللغات. تتطلب الترجمات الكاملة مراجعة متحدثين أصليين؛ وتستخدم اللغات غير المكتملة الصومالية أو الإنجليزية.",cats:["إيجار المنازل","تأجير السيارات","الفنيون","بيع وشراء","وظائف","طبيب منزلي","النقل والشحن","الفنادق","الطعام والمطاعم","الزراعة والثروة الحيوانية","المهارات والخدمات","الأراضي والعقارات التجارية","التعليم","الفعاليات","فرص الاستثمار"]}
+};
+const langs=[
+["so","Soomaali"],["en","English"],["ar","العربية"],["fr","Français"],["it","Italiano"],
+["sw","Kiswahili"],["ha","Hausa"],["yo","Yorùbá"],["ig","Igbo"],["am","አማርኛ"],["om","Afaan Oromoo"],["ti","ትግርኛ"],["zu","isiZulu"],["xh","isiXhosa"],["af","Afrikaans"],["wo","Wolof"],["bm","Bamanankan"],["ff","Fulfulde"],["rw","Kinyarwanda"],["rn","Kirundi"],["mg","Malagasy"],["sn","chiShona"],["st","Sesotho"],["tn","Setswana"],["ln","Lingála"],["kg","Kikongo"],["ber","Tamaziɣt"],["nso","Sepedi"],["ts","Xitsonga"],["ve","Tshivenḓa"],["ee","Eʋegbe"],["ak","Akan"],["gaa","Ga"],["nd","isiNdebele"],["lg","Luganda"],["ny","Chichewa"],["pt","Português"],["es","Español"],["de","Deutsch"],["nl","Nederlands"],["ru","Русский"],["hi","हिन्दी"],["ur","اردو"],["bn","বাংলা"],["zh","中文"],["ja","日本語"],["ko","한국어"],["tr","Türkçe"],["id","Bahasa Indonesia"],["fa","فارسی"],["he","עברית"],["el","Ελληνικά"],["pl","Polski"],["uk","Українська"],["sv","Svenska"],["no","Norsk"],["da","Dansk"],["fi","Suomi"],["ro","Română"],["cs","Čeština"],["hu","Magyar"],["th","ไทย"],["vi","Tiếng Việt"],["ms","Bahasa Melayu"],["fil","Filipino"],["ne","नेपाली"],["ta","தமிழ்"],["te","తెలుగు"],["ps","پښتو"],["ku","Kurdî"]
+];
+
+Object.assign(translations.so,{ownerAccess:"Maamulka mulkiilaha",ownerHint:"Qaybtani waa tijaabo gaar ah. Gelitaanka dhabta ah wuxuu u baahan yahay server ammaan ah.",ownerLogin:"Gal",ownerDashboard:"Dashboard-ka mulkiilaha",logout:"Ka bax",ownerOnly:"Adiga ayaa maamula qaybaha iyo dejimaha ganacsiga. Luqadaha waxaa maamula nidaamka tarjumaadda, ma aha dashboard-kan.",manageCategories:"Maamul qaybaha",addCategory:"Ku dar qayb",paymentSettings:"Dejimaha lacag-bixinta",saveSettings:"Kaydi dejimaha",paymentWarning:"Kaydinta xogtan ma xaqiijinayso lacag-bixin. Isku-xidhka ZAAD API iyo server ayaa loo baahan yahay lacag dhab ah."});
+Object.assign(translations.en,{ownerAccess:"Owner administration",ownerHint:"Private demo area. Real access control requires a secure server.",ownerLogin:"Sign in",ownerDashboard:"Owner dashboard",logout:"Log out",ownerOnly:"You manage categories and business settings. Languages are handled by the translation system, not this dashboard.",manageCategories:"Manage categories",addCategory:"Add category",paymentSettings:"Payment settings",saveSettings:"Save settings",paymentWarning:"Saving these values does not process payments. A ZAAD API integration and secure server are required for real payments."});
+Object.assign(translations.fr,{ownerAccess:"Administration du propriétaire",ownerHint:"Zone de démonstration privée. Un serveur sécurisé est nécessaire pour un véritable contrôle d’accès.",ownerLogin:"Connexion",ownerDashboard:"Tableau de bord du propriétaire",logout:"Déconnexion",ownerOnly:"Vous gérez les catégories et les paramètres commerciaux. Les langues sont gérées par le système de traduction.",manageCategories:"Gérer les catégories",addCategory:"Ajouter une catégorie",paymentSettings:"Paramètres de paiement",saveSettings:"Enregistrer",paymentWarning:"Ces paramètres ne traitent pas les paiements. Une intégration API ZAAD et un serveur sécurisé sont nécessaires."});
+Object.assign(translations.it,{ownerAccess:"Amministrazione proprietario",ownerHint:"Area demo privata. Per un vero controllo degli accessi serve un server sicuro.",ownerLogin:"Accedi",ownerDashboard:"Pannello del proprietario",logout:"Esci",ownerOnly:"Gestisci categorie e impostazioni commerciali. Le lingue sono gestite dal sistema di traduzione.",manageCategories:"Gestisci categorie",addCategory:"Aggiungi categoria",paymentSettings:"Impostazioni di pagamento",saveSettings:"Salva impostazioni",paymentWarning:"Queste impostazioni non elaborano pagamenti. Per pagamenti reali servono API ZAAD e un server sicuro."});
+Object.assign(translations.ar,{ownerAccess:"إدارة المالك",ownerHint:"هذه منطقة تجريبية خاصة. يتطلب التحكم الحقيقي في الوصول خادماً آمناً.",ownerLogin:"دخول",ownerDashboard:"لوحة تحكم المالك",logout:"تسجيل الخروج",ownerOnly:"أنت تدير الأقسام وإعدادات النشاط. تتم إدارة اللغات بواسطة نظام الترجمة.",manageCategories:"إدارة الأقسام",addCategory:"إضافة قسم",paymentSettings:"إعدادات الدفع",saveSettings:"حفظ الإعدادات",paymentWarning:"حفظ هذه البيانات لا ينفذ المدفوعات. يلزم ربط واجهة ZAAD API وخادم آمن للمدفوعات الحقيقية."});
+
+let current="so";
+const lang=document.getElementById("lang");
+langs.forEach(([code,name])=>{let o=document.createElement("option");o.value=code;o.textContent=name+(translations[code]?"":" · translation pending");lang.appendChild(o)});
+function apply(code){current=code;const t=translations[code]||translations.en;document.documentElement.lang=code;document.documentElement.dir=["ar","ur","fa","he","ps"].includes(code)?"rtl":"ltr";
+document.querySelectorAll("[data-i18n]").forEach(el=>{let k=el.dataset.i18n;if(t[k])el.textContent=t[k]});
+document.querySelectorAll("[data-placeholder]").forEach(el=>{let k=el.dataset.placeholder;if(t[k])el.placeholder=t[k]});
+document.getElementById("cats").innerHTML="";(t.cats||translations.en.cats).forEach(x=>{let d=document.createElement("div");d.className="cat";d.textContent=x;document.getElementById("cats").appendChild(d)});
+}
+lang.addEventListener("change",e=>{apply(e.target.value);if(!document.getElementById("ownerPanel").hidden)renderAdminCategories();});lang.value="so";apply("so");
+function doSearch(){let q=document.getElementById("search").value;alert((current==="so"?"Raadinta tijaabada: ":"Demo search: ")+q)}
+
+const OWNER_PIN_DEMO="FURSAD-OWNER-2026";
+const ADMIN_CATS_KEY="fursad_owner_categories_v1";
+const ADMIN_SETTINGS_KEY="fursad_owner_settings_v1";
+function ownerLogin(){
+ const pin=document.getElementById("ownerPin").value;
+ if(pin!==OWNER_PIN_DEMO){document.getElementById("ownerError").textContent="Furaha waa khalad.";return}
+ document.getElementById("ownerGate").hidden=true;
+ document.getElementById("ownerPanel").hidden=false;
+ renderAdminCategories();loadOwnerSettings();
+}
+function ownerLogout(){
+ document.getElementById("ownerPanel").hidden=true;
+ document.getElementById("ownerGate").hidden=false;
+ document.getElementById("ownerPin").value="";
+}
+function getAdminCats(){
+ try{return JSON.parse(localStorage.getItem(ADMIN_CATS_KEY))||[]}catch(e){return []}
+}
+function addCategory(){
+ const input=document.getElementById("newCategory"), value=input.value.trim();
+ if(!value)return;
+ const items=getAdminCats();
+ if(items.some(x=>x.toLowerCase()===value.toLowerCase())){alert("Qaybtani hore ayay u jirtaa.");return}
+ items.push(value);localStorage.setItem(ADMIN_CATS_KEY,JSON.stringify(items));input.value="";renderAdminCategories();
+}
+function removeCategory(index){
+ const items=getAdminCats();items.splice(index,1);localStorage.setItem(ADMIN_CATS_KEY,JSON.stringify(items));renderAdminCategories();
+}
+function renderAdminCategories(){
+ const root=document.getElementById("adminCategories");if(!root)return;
+ const t=translations[current]||translations.en;
+ const defaults=t.cats||translations.en.cats;
+ const extra=getAdminCats();
+ root.innerHTML="";
+ [...defaults,...extra].forEach((name,i)=>{
+  const item=document.createElement("div");item.className="cat";
+  const label=document.createElement("span");label.textContent=name;item.appendChild(label);
+  if(i>=defaults.length){const b=document.createElement("button");b.textContent="×";b.style.cssText="float:right;padding:4px 10px";b.onclick=()=>removeCategory(i-defaults.length);item.appendChild(b)}
+  root.appendChild(item);
+ });
+}
+function loadOwnerSettings(){
+ let s={price:"1",zaad:""};try{s={...s,...JSON.parse(localStorage.getItem(ADMIN_SETTINGS_KEY)||"{}")}}catch(e){}
+ document.getElementById("appPrice").value=s.price;
+ document.getElementById("zaadAccount").value=s.zaad;
+}
+function saveOwnerSettings(){
+ const s={price:document.getElementById("appPrice").value,zaad:document.getElementById("zaadAccount").value};
+ localStorage.setItem(ADMIN_SETTINGS_KEY,JSON.stringify(s));
+ document.getElementById("ownerStatus").textContent="Dejimaha tijaabada waa la kaydiyey qalabkan.";
+}
+
+</script></body></html>
